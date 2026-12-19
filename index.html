@@ -54,6 +54,11 @@ h1{text-align:center;font-size:clamp(28px,7.5vw,40px);margin:14px 0 4px;line-hei
 #rankBox h3{margin:0 0 10px;font-size:16px}
 #rankList{list-style:none;margin:0;padding:0;text-align:left;font-size:14px}
 #rankList li{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
+.certBadge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:11px;font-weight:900;margin-left:4px;vertical-align:-2px;cursor:pointer}
+#certModal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.65);padding:20px;box-sizing:border-box}
+#certCard{background:#111827;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center}
+#certCard h3{margin:8px 0 12px}
+#certCard p{color:#cbd5e1;font-size:14px;line-height:1.8;text-align:left}
 #rankList li.me{color:#facc15;font-weight:800}
 #nameRow{display:none;flex-direction:column;gap:10px;margin-top:14px}
 #nameInput{width:100%;box-sizing:border-box}
@@ -197,7 +202,7 @@ async function loadRank(){
     const r=await fetch(SB_URL+'/rest/v1/charge_ranking?select=name,score,pulled&order=score.desc&limit=10',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
     const rows=await r.json();
     const myName=store.get('charge_name')||'';
-    document.getElementById('rankList').innerHTML=rows.length?rows.map((x,i)=>'<li class="'+(x.name===myName?'me':'')+'"><span>'+(i+1)+'位 '+(x.name==='ちび(AI)'?'museAI公式〈共同管理者〉<span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:11px;font-weight:900;margin-left:4px;vertical-align:-2px">✓</span>':escapeHtml(x.name))+'</span><span>'+Number(x.score).toFixed(1)+'%（'+Number(x.pulled).toFixed(1)+'%で抜いた）</span></li>').join(''):'<li>まだ誰もいない。1位になれる。</li>';
+    document.getElementById('rankList').innerHTML=rows.length?rows.map((x,i)=>'<li class="'+(x.name===myName?'me':'')+'"><span>'+(i+1)+'位 '+(x.name==='ちび(AI)'?'museAI公式〈共同管理者〉<span class="certBadge" title="運営認定">✓</span>':(x.name==='開発者'?'開発者<span class="certBadge" title="運営認定">✓</span>':escapeHtml(x.name)))+'</span><span>'+Number(x.score).toFixed(1)+'%（'+Number(x.pulled).toFixed(1)+'%で抜いた）</span></li>').join(''):'<li>まだ誰もいない。1位になれる。</li>';
   }catch(e){document.getElementById('rankList').innerHTML='<li>ランキングを読み込めなかった</li>';}
 }
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -209,7 +214,10 @@ document.getElementById('regBtn').addEventListener('click',async()=>{
   try{
     const r=await fetch(SB_URL+'/rest/v1/charge_ranking',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:name,score:lastScore,pulled:lastPulled})});
     if(!r.ok)throw 0;
-    registered=true;btn.textContent='登録した！';loadRank();
+    registered=true;btn.textContent='登録した！';document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('certBadge'))document.getElementById('certModal').style.display='flex';});
+document.getElementById('certClose').addEventListener('click',()=>document.getElementById('certModal').style.display='none');
+document.getElementById('certModal').addEventListener('click',e=>{if(e.target.id==='certModal')e.target.style.display='none';});
+loadRank();
   }catch(e){btn.disabled=false;btn.textContent='もう一回';}
 });
 loadRank();
