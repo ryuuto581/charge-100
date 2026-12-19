@@ -147,7 +147,7 @@ return over?'過充電のプロ':'充電を信じていない人';
 function finish(auto){
 running=false;$('pullBtn').style.display='none';cancelAnimationFrame(raf);notifTimers.forEach(clearTimeout);
 $('cable').classList.add('out');$('notif').classList.remove('show');
-const diff=Math.abs(pct-100),over=pct>100;
+pct=Math.round(pct*10)/10;const diff=Math.abs(pct-100),over=pct>102.5;
 const score=Math.max(0,100-diff*4);
 $('pct').textContent=pct.toFixed(1)+'%';
 $('state').textContent=over?'過充電！':'充電完了';
